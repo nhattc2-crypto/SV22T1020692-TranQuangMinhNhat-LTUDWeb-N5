@@ -1,0 +1,68 @@
+﻿<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-header bg-success text-white text-center py-3 rounded-top-4">
+                    <h4 class="mb-0 fw-bold"><i class="fas fa-shipping-fast me-2"></i>Thông Tin Giao Hàng</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" action="/Cart/Checkout">
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Tỉnh / Thành phố</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="fas fa-map-marker-alt text-success"></i></span>
+                                <input name="DeliveryProvince" placeholder="Ví dụ: Hà Nội, TP. HCM..." class="form-control" required />
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Địa chỉ cụ thể</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="fas fa-home text-success"></i></span>
+                                <input name="DeliveryAddress" placeholder="Số nhà, tên đường, phường/xã..." class="form-control" required />
+                            </div>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-success btn-lg fw-bold shadow-sm transition-all">
+                                <i class="fas fa-check-circle me-2"></i>XÁC NHẬN ĐẶT HÀNG
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer text-center bg-white border-0 pb-3">
+                    <small class="text-muted">Vui lòng kiểm tra kỹ thông tin trước khi đặt.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<style>
+    /* Một chút CSS để hiệu ứng mượt mà hơn */
+    .form-control:focus {
+        border-color: #198754;
+        box-shadow: 0 0 0 0.25rem rgba(25, 135, 84, 0.25);
+    }
+
+    .transition-all {
+        transition: all 0.3s ease;
+    }
+
+        .transition-all:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+        }
+
+    .rounded-4 {
+        border-radius: 1rem !important;
+    }
+
+    .rounded-top-4 {
+        border-top-left-radius: 1rem !important;
+        border-top-right-radius: 1rem !important;
+    }
+</style>

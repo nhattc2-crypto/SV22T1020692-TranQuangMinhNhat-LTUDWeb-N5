@@ -7,6 +7,7 @@ namespace SV22T1020692.Models.Sales
     /// </summary>
     public class OrderSearchInput : PaginationSearchInput
     {
+        public int? CustomerID { get; set; }
         /// <summary>
         /// Trạng thái đơn hàng
         /// </summary>

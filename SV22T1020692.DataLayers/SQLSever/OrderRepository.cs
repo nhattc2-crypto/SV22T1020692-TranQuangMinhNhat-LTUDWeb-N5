@@ -120,7 +120,8 @@ namespace SV22T1020692.DataLayers.SQLServer
                 input.DateFrom,
                 input.DateTo,
                 input.PageSize,
-                input.Offset
+                input.Offset,
+                input.CustomerID
             };
 
             string sqlCount = @"
@@ -130,7 +131,8 @@ namespace SV22T1020692.DataLayers.SQLServer
                 WHERE (@SearchValue='' OR c.CustomerName LIKE '%' + @SearchValue + '%')
                 AND (@Status=0 OR o.Status=@Status)
                 AND (@DateFrom IS NULL OR o.OrderTime >= @DateFrom)
-                AND (@DateTo IS NULL OR o.OrderTime <= @DateTo)";
+                AND (@DateTo IS NULL OR o.OrderTime <= @DateTo)
+                AND (@CustomerID IS NULL OR o.CustomerID = @CustomerID)";
 
             string sqlData = @"
                 SELECT o.*,
@@ -159,6 +161,7 @@ namespace SV22T1020692.DataLayers.SQLServer
                 AND (@Status=0 OR o.Status=@Status)
                 AND (@DateFrom IS NULL OR o.OrderTime >= @DateFrom)
                 AND (@DateTo IS NULL OR o.OrderTime <= @DateTo)
+                AND (@CustomerID IS NULL OR o.CustomerID = @CustomerID)
                 ORDER BY o.OrderTime DESC
                 OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY";
 
