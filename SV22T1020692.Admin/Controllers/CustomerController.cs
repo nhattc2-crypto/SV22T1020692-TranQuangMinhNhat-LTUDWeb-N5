@@ -106,9 +106,9 @@ namespace SV22T1020692.Admin.Controllers
             {
                 ModelState.AddModelError(nameof(data.Email), "Hãy cho biết Email của khách hàng");
             }
-            //else if (!(await PartnerDataService.ValidateCustomerEmailAsync(data.Email, data.CustomerID)))
+
             {
-               // ModelState.AddModelError(nameof(data.Email), "Email này đã có khách hàng sử dụng");
+
             }
             if (string.IsNullOrWhiteSpace(data.Province))
             {
@@ -145,11 +145,6 @@ namespace SV22T1020692.Admin.Controllers
             ApplicationContext.SetSessionData(SEARCH_CUSTOMER, input);
 
             return RedirectToAction("Index");
-            //}
-            //catch (Exception ex)
-            //{
-            //    return Content("Hệ thống đang bận, vui lòng thử lại sau.");
-            //}
 
         }
 
@@ -197,7 +192,6 @@ namespace SV22T1020692.Admin.Controllers
 
             try
             {
-                //await SecurityDataService.ChangeCustomerPasswordAsync(model.Email, CryptHelper.HashMD5(newPassword));
                 return RedirectToAction("Index");
             }
             catch (Exception ex)

@@ -2,192 +2,281 @@
 @{
     bool isEdit = ViewBag.IsEdit ?? false;
     bool isChangePass = ViewBag.IsChangePass ?? false;
-
     ViewBag.Title = "Hồ sơ của tôi";
 }
 
-<div class="profile-wrapper py-5">
+<div class="profile-container py-5">
     <div class="container">
         <div class="row justify-content-center">
-            <div class="col-lg-7">
+            <div class="col-xl-10">
+                <div class="main-card shadow-sm border-0 overflow-hidden">
+                    <div class="row g-0">
 
-                <div class="card shadow-lg border-0">
+                        <div class="col-lg-4 bg-primary text-white p-5 text-center profile-sidebar">
+                            <div class="avatar-wrapper mb-4">
+                                <div class="avatar-large mx-auto">
+                                    @Model.CustomerName.Substring(0, 1).ToUpper()
+                                </div>
+                                <div class="status-badge"></div>
+                            </div>
+                            <h3 class="fw-bold mb-1">@Model.CustomerName</h3>
+                            <p class="opacity-75 mb-4">@Model.Email</p>
 
-                    <!-- HEADER -->
-                    <div class="card-header text-center border-0 py-4 bg-white">
-                        <div class="avatar-circle mx-auto mb-2">
-                            @Model.CustomerName.Substring(0, 1).ToUpper()
+                            <div class="d-grid gap-2 mt-5">
+                                <a href="@Url.Action("Profile", new { edit = false, changePass = false })"
+                                   class="btn btn-light btn-sm rounded-pill @(!(isEdit || isChangePass) ? "active" : "")">
+                                    <i class="bi bi-person-circle mr-2"></i> Xem hồ sơ
+                                </a>
+                                <a href="@Url.Action("Profile", new { edit = true })"
+                                   class="btn btn-outline-light btn-sm rounded-pill @(isEdit ? "active" : "")">
+                                    <i class="bi bi-pencil-square mr-2"></i> Chỉnh sửa thông tin
+                                </a>
+                                <a href="@Url.Action("Profile", new { changePass = true })"
+                                   class="btn btn-outline-light btn-sm rounded-pill @(isChangePass ? "active" : "")">
+                                    <i class="bi bi-shield-lock mr-2"></i> Bảo mật & Mật khẩu
+                                </a>
+                            </div>
                         </div>
-                        <h4 class="fw-bold mb-0">@Model.CustomerName</h4>
-                        <p class="text-muted small">@Model.Email</p>
-                    </div>
 
-                    <div class="card-body p-4">
+                        <div class="col-lg-8 bg-white p-4 p-md-5">
 
-                        @if (TempData["Success"] != null)
-                        {
-                            <div class="alert alert-success alert-dismissible fade show">
-                                @TempData["Success"]
-                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                            </div>
-                        }
+                            @if (TempData["Success"] != null)
+                            {
+                                <div class="alert alert-success border-0 shadow-sm alert-dismissible fade show mb-4">
+                                    <i class="bi bi-check-circle-fill me-2"></i> @TempData["Success"]
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            }
 
-                        @if (isEdit)
-                        {
-                            <form method="post" action="/Account/UpdateProfile">
-                                @Html.AntiForgeryToken()
-                                <input type="hidden" asp-for="CustomerID" />
+                            @if (isEdit)
+                            {
+                                <div class="section-title mb-4">
+                                    <h4 class="fw-bold text-dark">Chỉnh sửa hồ sơ</h4>
+                                    <p class="text-muted small">Cập nhật thông tin cá nhân của bạn để chúng tôi phục vụ tốt hơn.</p>
+                                </div>
 
-                                <div class="row g-3">
-                                    <div class="col-md-12">
+                                <form method="post" action="/Account/UpdateProfile">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" asp-for="CustomerID" />
+
+                                    <div class="row g-4">
+                                        <div class="col-12">
+                                            <label class="form-label fw-semibold">Họ và tên khách hàng</label>
+                                            <input asp-for="CustomerName" class="form-control custom-input" placeholder="Nhập họ tên..." />
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-semibold">Số điện thoại</label>
+                                            <input asp-for="Phone" class="form-control custom-input" placeholder="Số điện thoại liên lạc" />
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-semibold">Tỉnh/Thành phố</label>
+                                            <select class="form-select custom-input" asp-for="Province" asp-items="await SelectListHelper.ProvincesAysnc()">
+                                                <option value="">-- Chọn tỉnh thành --</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="col-12">
+                                            <label class="form-label fw-semibold">Địa chỉ chi tiết</label>
+                                            <input asp-for="Address" class="form-control custom-input" placeholder="Số nhà, tên đường..." />
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex gap-3 mt-5">
+                                        <button type="submit" class="btn btn-primary px-5 rounded-pill shadow-sm">Lưu thay đổi</button>
+                                        <a href="@Url.Action("Profile", new { edit = false })" class="btn btn-light px-4 rounded-pill">Hủy bỏ</a>
+                                    </div>
+                                </form>
+                            }
+                            else if (isChangePass)
+                            {
+                                <div class="section-title mb-4">
+                                    <h4 class="fw-bold text-dark">Đổi mật khẩu</h4>
+                                    <p class="text-muted small">Đảm bảo mật khẩu của bạn có ít nhất 6 ký tự để bảo mật.</p>
+                                </div>
+
+                                <form method="post" action="/Account/ChangePassword">
+                                    @Html.AntiForgeryToken()
+
+                                    <div class="mb-4">
+                                        <label class="form-label fw-semibold">Mật khẩu hiện tại</label>
+                                        <input name="OldPassword" type="password" class="form-control custom-input" required />
+                                    </div>
+
+                                    <div class="mb-4">
+                                        <label class="form-label fw-semibold">Mật khẩu mới</label>
+                                        <input name="NewPassword" type="password" class="form-control custom-input" required />
+                                    </div>
+
+                                    <div class="mb-4">
+                                        <label class="form-label fw-semibold">Xác nhận mật khẩu mới</label>
+                                        <input name="ConfirmPassword" type="password" class="form-control custom-input" required />
+                                    </div>
+
+                                    <div class="d-flex gap-3 mt-5">
+                                        <button type="submit" class="btn btn-danger px-5 rounded-pill shadow-sm">Cập nhật mật khẩu</button>
+                                        <a href="@Url.Action("Profile", new { changePass = false })" class="btn btn-light px-4 rounded-pill">Hủy bỏ</a>
+                                    </div>
+                                </form>
+                            }
+                            else
+                            {
+                                <div class="section-title mb-4">
+                                    <h4 class="fw-bold text-dark">Thông tin cá nhân</h4>
+                                    <p class="text-muted small">Thông tin này được sử dụng cho việc quản lý đơn hàng và giao hàng.</p>
+                                </div>
+
+                                <div class="info-grid">
+                                    <div class="info-item">
                                         <label>Họ và tên</label>
-                                        <input asp-for="CustomerName" class="form-control" />
+                                        <p>@Model.CustomerName</p>
                                     </div>
-
-                                    <div class="col-md-6">
+                                    <div class="info-item">
+                                        <label>Địa chỉ Email</label>
+                                        <p class="text-primary">@Model.Email</p>
+                                    </div>
+                                    <div class="info-item">
                                         <label>Số điện thoại</label>
-                                        <input asp-for="Phone" class="form-control" />
+                                        <p>@(string.IsNullOrEmpty(Model.Phone) ? "Chưa cập nhật" : Model.Phone)</p>
                                     </div>
-
-                                    <div class="col-md-6">
-                                        <label>Tỉnh/thành</label>
-                                        <select class="form-select" asp-for="Province" asp-items="await SelectListHelper.ProvincesAysnc()">
-                                            <option value="">-- Chọn --</option>
-                                        </select>
+                                    <div class="info-item">
+                                        <label>Khu vực</label>
+                                        <p>@Model.Province</p>
                                     </div>
-
-                                    <div class="col-md-12">
-                                        <label>Địa chỉ</label>
-                                        <input asp-for="Address" class="form-control" />
+                                    <div class="info-item full-width">
+                                        <label>Địa chỉ cụ thể</label>
+                                        <p>@Model.Address</p>
                                     </div>
                                 </div>
 
-                                <div class="d-flex gap-2 mt-4">
-                                    <button class="btn btn-success w-100">Lưu</button>
-                                    <a href="@Url.Action("Profile", new { edit = false })" class="btn btn-light w-100">Hủy</a>
-                                </div>
-                            </form>
-                        }
-                        else if (isChangePass)
-                        {
-                            <form method="post" action="/Account/ChangePassword">
-                                @Html.AntiForgeryToken()
-
-                                <div class="mb-3">
-                                    <label>Mật khẩu hiện tại</label>
-                                    <input name="OldPassword" type="password" class="form-control" required />
-                                </div>
-
-                                <div class="mb-3">
-                                    <label>Mật khẩu mới</label>
-                                    <input name="NewPassword" type="password" class="form-control" required />
-                                </div>
-
-                                <div class="mb-3">
-                                    <label>Xác nhận mật khẩu</label>
-                                    <input name="ConfirmPassword" type="password" class="form-control" required />
-                                </div>
-
-                                <div class="d-flex gap-2 mt-4">
-                                    <button class="btn btn-danger w-100">Đổi mật khẩu</button>
-                                    <a href="@Url.Action("Profile", new { changePass = false })" class="btn btn-light w-100">Hủy</a>
-                                </div>
-                            </form>
-                        }
-                        else
-                        {
-                            <div class="profile-info">
-
-                                <div class="info-row">
-                                    <span>👤 Họ và tên</span>
-                                    <span>@Model.CustomerName</span>
-                                </div>
-
-                                <div class="info-row">
-                                    <span>📧 Email</span>
-                                    <span class="text-primary">@Model.Email</span>
-                                </div>
-
-                                <div class="info-row">
-                                    <span>📱 Điện thoại</span>
-                                    <span>@Model.Phone</span>
-                                </div>
-
-                                <div class="info-row border-0 mb-3">
-                                    <span>📍 Địa chỉ</span>
-                                    <span>@Model.Address, @Model.Province</span>
-                                </div>
-
-                                <div class="row g-2">
-                                    <div class="col-6">
-                                        <a href="@Url.Action("Profile", new { edit = true })"
-                                           class="btn btn-primary w-100">
-                                            ✏️ Chỉnh sửa
-                                        </a>
-                                    </div>
-
-                                    <div class="col-6">
-                                        <a href="@Url.Action("Profile", new { changePass = true })"
-                                           class="btn btn-outline-danger w-100">
-                                            🔐 Đổi mật khẩu
-                                        </a>
+                                <div class="mt-5 pt-3 border-top">
+                                    <div class="row g-3">
+                                        <div class="col-sm-6">
+                                            <a href="@Url.Action("Profile", new { edit = true })" class="btn btn-primary w-100 rounded-pill py-2 shadow-sm">
+                                                Chỉnh sửa hồ sơ
+                                            </a>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <a href="@Url.Action("Profile", new { changePass = true })" class="btn btn-outline-secondary w-100 rounded-pill py-2">
+                                                Đổi mật khẩu
+                                            </a>
+                                        </div>
                                     </div>
                                 </div>
+                            }
 
-                            </div>
-                        }
-
+                        </div>
                     </div>
                 </div>
-
             </div>
         </div>
     </div>
 </div>
 
 <style>
-    .profile-wrapper {
-        background: linear-gradient(135deg, #eef2f7, #e3ebf5);
+    /* Tổng thể */
+    .profile-container {
+        background-color: #f4f7fa;
         min-height: 100vh;
+        font-family: 'Inter', sans-serif;
     }
 
-    .card {
-        border-radius: 20px;
+    .main-card {
+        border-radius: 24px;
+        background: #fff;
     }
 
-    .avatar-circle {
-        width: 90px;
-        height: 90px;
-        border-radius: 50%;
-        background: linear-gradient(135deg, #4facfe, #00c6ff);
-        color: #fff;
+    /* Sidebar */
+    .profile-sidebar {
+        background: linear-gradient(180deg, #4e73df 0%, #224abe 100%) !important;
+        position: relative;
+    }
+
+    .avatar-large {
+        width: 100px;
+        height: 100px;
+        background: rgba(255,255,255,0.2);
+        backdrop-filter: blur(10px);
+        border: 4px solid rgba(255,255,255,0.3);
+        border-radius: 35px;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 36px;
-        font-weight: bold;
+        font-size: 42px;
+        font-weight: 800;
+        color: white;
     }
 
-    .info-row {
-        display: flex;
-        justify-content: space-between;
-        padding: 12px 0;
-        border-bottom: 1px dashed #ddd;
+    .profile-sidebar .btn {
+        text-align: left;
+        padding: 10px 20px;
+        border: 1px solid rgba(255,255,255,0.2);
+        transition: 0.3s;
     }
 
-        .info-row:hover {
-            background: #f8f9fa;
-            padding-left: 8px;
-            transition: 0.2s;
+        .profile-sidebar .btn.active {
+            background: white !important;
+            color: #224abe !important;
+            border-color: white;
+            font-weight: bold;
         }
 
-    .form-control, .form-select {
-        border-radius: 8px;
+    /* Info Grid */
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 25px;
     }
 
-    .btn:hover {
-        transform: translateY(-1px);
-        transition: 0.2s;
+    .info-item label {
+        display: block;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #adb5bd;
+        margin-bottom: 5px;
+        font-weight: 600;
+    }
+
+    .info-item p {
+        font-size: 16px;
+        font-weight: 500;
+        color: #2d3436;
+        margin-bottom: 0;
+    }
+
+    .full-width {
+        grid-column: span 2;
+    }
+
+    /* Forms */
+    .custom-input {
+        background-color: #f8f9fc;
+        border: 1px solid #e3e6f0;
+        padding: 12px 15px;
+        transition: 0.3s;
+    }
+
+        .custom-input:focus {
+            background-color: #fff;
+            border-color: #4e73df;
+            box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.1);
+        }
+
+    /* Responsive */
+    @@media (max-width: 991.98px) {
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .full-width {
+            grid-column: span 1;
+        }
+
+        .profile-sidebar {
+            padding: 40px 20px !important;
+        }
     }
 </style>
 
