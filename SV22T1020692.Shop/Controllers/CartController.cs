@@ -14,7 +14,7 @@ namespace SV22T1020692.Shop.Controllers
         // ================= CHECK LOGIN =================
         private IActionResult? CheckLogin()
         {
-            if (string.IsNullOrEmpty(HttpContext.Session.GetString("USER_ID")))
+            if (!User.Identity.IsAuthenticated)
                 return RedirectToAction("Login", "Account");
 
             return null;

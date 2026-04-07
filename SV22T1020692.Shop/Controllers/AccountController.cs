@@ -1,7 +1,10 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using SV22T1020692.BusinessLayers;
 using SV22T1020692.Models.Partner;
 using SV22T1020692.Shop.Models;
+using System.Security.Claims;
 
 namespace SV22T1020692.Shop.Controllers
 {
@@ -14,7 +17,7 @@ namespace SV22T1020692.Shop.Controllers
             _service = new CustomerService();
         }
 
-        // ĐĂNG KÝ (Register)
+        // REGISTER (Đăng ký)
         public IActionResult Register() => View();
 
         [HttpPost]
@@ -34,11 +37,11 @@ namespace SV22T1020692.Shop.Controllers
             return RedirectToAction(nameof(Login));
         }
 
-        // ĐĂNG NHẬP (Login)
+        // LOGIN (Đăng nhập) 
         public IActionResult Login() => View();
 
         [HttpPost]
-        public IActionResult Login(LoginInput input)
+        public async Task<IActionResult> Login(LoginInput input)
         {
             var user = _service.Authorize(input.Email, input.Password);
 
@@ -48,83 +51,79 @@ namespace SV22T1020692.Shop.Controllers
                 return View(input);
             }
 
-            // Lưu thông tin người dùng vào Session
-            HttpContext.Session.SetString("USER_ID", user.CustomerID.ToString());
-            HttpContext.Session.SetString("USER_NAME", user.CustomerName);
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.NameIdentifier, user.CustomerID.ToString()),
+                new Claim(ClaimTypes.Name, user.CustomerName),
+                new Claim(ClaimTypes.Email, user.Email ?? "")
+            };
+
+            var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+            var principal = new ClaimsPrincipal(identity);
+
+            // Login bằng cookie
+            await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
 
             return RedirectToAction("Index", "Home");
         }
 
-        // HỒ SƠ (Profile)
+        // PROFILE (Thông tin cá nhân)
         public IActionResult Profile(bool edit = false, bool changePass = false)
         {
-            int? userId = GetUserId();
-
-            if (userId == null)
+            if (!User.Identity.IsAuthenticated)
                 return RedirectToAction(nameof(Login));
 
-            var customer = _service.GetById(userId.Value);
+            int userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier).Value);
 
-            // Trạng thái hiển thị giao diện
+            var customer = _service.GetById(userId);
+
             ViewBag.IsEdit = edit;
             ViewBag.IsChangePass = changePass;
 
             return View(customer);
         }
 
-        // CẬP NHẬT HỒ SƠ 
-        private CustomerService _customerService = new CustomerService();
-
+        // UPDATE PROFILE 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult UpdateProfile(Customer model)
         {
-            var userId = HttpContext.Session.GetString("USER_ID");
-
-            if (string.IsNullOrEmpty(userId))
+            if (!User.Identity.IsAuthenticated)
                 return RedirectToAction("Login");
 
-            model.CustomerID = int.Parse(userId);
+            int userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier).Value);
 
-            _customerService.Update(model);
+            model.CustomerID = userId;
 
-            // Thông báo cập nhật thành công
+            _service.Update(model);
+
             TempData["Success"] = "✅ Cập nhật thành công";
 
-            //  Quay lại trang hồ sơ
             return RedirectToAction("Profile");
         }
 
-        // ĐỔI MẬT KHẨU
+        // CHANGE PASSWORD (Đổi mật khẩu)
         [HttpPost]
         public IActionResult ChangePassword(ChangePasswordInput input)
         {
-            var userId = HttpContext.Session.GetString("USER_ID");
-
-            if (string.IsNullOrEmpty(userId))
+            if (!User.Identity.IsAuthenticated)
                 return RedirectToAction("Login");
 
-            _customerService.ChangePassword(int.Parse(userId), input.NewPassword);
+            int userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier).Value);
 
-            // Thông báo đổi mật khẩu thành công
+            _service.ChangePassword(userId, input.NewPassword);
+
             TempData["Success"] = "🔐 Đổi mật khẩu thành công";
 
-            // Quay lại trang hồ sơ
             return RedirectToAction("Profile");
         }
 
-        // ĐĂNG XUẤT (Logout)
-        public IActionResult Logout()
+        // LOGOUT (Thoát) 
+        public async Task<IActionResult> Logout()
         {
+            await HttpContext.SignOutAsync();
             HttpContext.Session.Clear();
             return RedirectToAction(nameof(Login));
-        }
-
-        // HÀM HỖ TRỢ 
-        private int? GetUserId()
-        {
-            var id = HttpContext.Session.GetString("USER_ID");
-            return int.TryParse(id, out int result) ? result : null;
         }
     }
 }

@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace SV22T1020692.Admin.Controllers
 {
-    //các chức năng liên quan đến tài khoản
+    //Các chức năng liên quan đến tài khoản
     public class AccountController : Controller
     {
        
@@ -65,7 +65,7 @@ namespace SV22T1020692.Admin.Controllers
                 Roles = userAccount.RoleNames.Split(',').ToList()
             };
 
-            //Tạo ra giất chứng nhận (ClaimPrincipal)
+            //Tạo ra giấy chứng nhận (ClaimPrincipal)
             var principal = userData.CreatePrincipal();
 
             //trao giấy chứng nhận cho phía client

@@ -11,8 +11,8 @@
         cartCount = cart?.Sum(x => x.Quantity) ?? 0;
     }
 
-    var userId = Context.Session.GetString("USER_ID");
-    var userName = Context.Session.GetString("USER_NAME");
+    var isLogin = User.Identity.IsAuthenticated;
+    var userName = User.Identity.Name;
 }
 
 <!DOCTYPE html>
@@ -99,7 +99,7 @@
                             </a>
                         </li>
 
-                        @if (string.IsNullOrEmpty(userId))
+                        @if (!isLogin)
                         {
                             <li class="nav-item d-flex gap-2">
                                 <a class="btn btn-outline-primary" href="/Account/Login">Đăng nhập</a>
