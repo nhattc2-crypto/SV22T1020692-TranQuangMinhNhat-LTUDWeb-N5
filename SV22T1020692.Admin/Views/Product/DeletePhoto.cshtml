@@ -1,0 +1,73 @@
+﻿@model ProductPhoto
+
+@{
+    ViewBag.Title = "Xóa hình ảnh";
+}
+
+<div class="card border-danger">
+    <div class="card-header bg-danger text-white">
+        <h5 class="mb-0">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+            Xác nhận xóa hình ảnh
+        </h5>
+    </div>
+
+    <div class="card-body">
+
+        <div class="alert alert-warning">
+            <strong>Cảnh báo:</strong> Hình ảnh này sẽ bị xóa vĩnh viễn.
+            Bạn có chắc chắn muốn tiếp tục không?
+        </div>
+
+        <!-- ẢNH -->
+        <div class="text-center mb-4">
+            <img src="~/images/products/@Model.Photo"
+                 class="img-thumbnail"
+                 style="max-width:250px;" />
+        </div>
+
+        <!-- THÔNG TIN -->
+        <table class="table table-bordered align-middle">
+            <tbody>
+                <tr>
+                    <th style="width:200px;">Mã hình ảnh</th>
+                    <td>@Model.PhotoID</td>
+                </tr>
+                <tr>
+                    <th>Tên file</th>
+                    <td>@Model.Photo</td>
+                </tr>
+                <tr>
+                    <th>Thứ tự hiển thị</th>
+                    <td>@Model.DisplayOrder</td>
+                </tr>
+                <tr>
+                    <th>Trạng thái</th>
+                    <td>
+                        @(Model.IsHidden ? "Ẩn" : "Hiện")
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- FORM XÓA -->
+        <form method="post" asp-action="DeletePhotoConfirmed" class="mt-4">
+            <input type="hidden" name="photoId" value="@Model.PhotoID" />
+            <input type="hidden" name="productId" value="@ViewBag.ProductID" />
+
+            <div class="d-flex justify-content-end">
+                <a href="~/Product/Edit/@ViewBag.ProductID#photos"
+                   class="btn btn-secondary me-2">
+                    <i class="bi bi-x-circle"></i>
+                    Hủy bỏ
+                </a>
+
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-trash me-1"></i>
+                    Xóa
+                </button>
+            </div>
+        </form>
+
+    </div>
+</div>

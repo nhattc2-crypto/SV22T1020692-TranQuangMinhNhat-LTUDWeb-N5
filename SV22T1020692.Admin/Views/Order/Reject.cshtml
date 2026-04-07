@@ -1,0 +1,42 @@
+﻿@{
+    Layout = null;
+}
+
+<form method="post" action="/Order/Reject/@ViewBag.OrderID">
+
+    <!-- HEADER -->
+    <div class="modal-header text-bg-danger">
+        <h5 class="modal-title">
+            Xác nhận từ chối đơn hàng
+        </h5>
+
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="modal">
+        </button>
+    </div>
+
+    <!-- BODY -->
+    <div class="modal-body">
+        <div class="alert alert-danger d-flex align-items-center">
+            <i class="bi bi-info-circle me-2"></i>
+            Bạn có thực sự muốn từ chối đơn hàng này hay không?
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="modal-footer">
+
+        <button type="submit" class="btn btn-danger">
+            <i class="bi bi-x-circle"></i> Xác nhận từ chối
+        </button>
+
+        <button type="button"
+                class="btn btn-secondary"
+                data-bs-dismiss="modal">
+            Đóng
+        </button>
+
+    </div>
+
+</form>

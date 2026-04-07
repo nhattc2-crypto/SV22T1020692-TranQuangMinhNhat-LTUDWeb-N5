@@ -1,0 +1,58 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+}
+
+<div class="container mt-4">
+
+    <!-- TITLE -->
+    <div class="text-center mt-5 fade-in">
+        <h1 class="fw-bold">🛒 Chào mừng đến với Shop</h1>
+        <p class="text-muted">Mua sắm dễ dàng - Giá tốt mỗi ngày</p>
+
+        <a href="/Product" class="btn btn-primary btn-lg mt-3 px-4 shadow">
+            Xem sản phẩm
+        </a>
+    </div>
+
+    <!-- BANNER -->
+    <div class="position-relative mt-5">
+        <img src="~/images/banner.jpg"
+             class="img-fluid w-100 rounded banner-img"
+             style="height:350px; object-fit:cover;" />
+
+        <div class="position-absolute top-0 start-0 w-100 h-100 overlay"></div>
+
+        <div class="position-absolute top-50 start-50 translate-middle text-white text-center">
+            <h2 class="fw-bold">🔥 SALE HOT 🔥</h2>
+            <p class="fs-5">Giảm giá lên đến 50%</p>
+        </div>
+    </div>
+
+    <!-- FEATURES -->
+    <div class="row text-center mt-5">
+        <div class="col-md-4">
+            <div class="feature-box">
+                <div class="icon text-success">🚚</div>
+                <h5>Free Ship</h5>
+                <p>Giao hàng nhanh toàn quốc</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="feature-box">
+                <div class="icon text-danger">💰</div>
+                <h5>Giá tốt</h5>
+                <p>Cam kết giá rẻ nhất</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="feature-box">
+                <div class="icon text-warning">⭐</div>
+                <h5>Uy tín</h5>
+                <p>Hơn 10.000 khách hàng tin dùng</p>
+            </div>
+        </div>
+    </div>
+
+</div>

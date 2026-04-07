@@ -1,0 +1,150 @@
+﻿@model SV22T1020692.Models.Common.PagedResult<SV22T1020692.Models.Catalog.Product>
+
+@{
+    // Tiêu đề trang
+    ViewBag.Title = "Danh sách sản phẩm";
+
+    // Lấy query từ URL (dùng lại nhiều lần cho gọn)
+    var q = Context.Request.Query;
+
+    // Lấy dữ liệu tìm kiếm từ query
+    string search = q["SearchValue"].ToString().Trim(); // từ khóa
+    string min = q["MinPrice"].ToString();     // giá min
+    string max = q["MaxPrice"].ToString();     // giá max
+    string cate = q["CategoryID"].ToString();  // danh mục
+}
+
+<div class="container mt-4">
+
+    <!-- TIÊU ĐỀ -->
+    <h3 class="text-center fw-bold mb-4">🛍️ Danh sách sản phẩm</h3>
+
+    <!-- FORM TÌM KIẾM -->
+    <form method="get" action="@Url.Action("Index","Product")" class="search-box p-3 mb-4">
+        <div class="row g-2">
+
+            <!-- TÌM THEO TÊN -->
+            <div class="col-md-4">
+                <input name="SearchValue" class="form-control"
+                       placeholder="🔍 Tìm theo tên..."
+                       value="@search" />
+            </div>
+
+            <!-- CHỌN DANH MỤC -->
+            <div class="col-md-3">
+                <select name="CategoryID" class="form-select">
+                    @* Load danh sách category *@
+                    @foreach (var c in await SV22T1020692.Shop.SelectListHelper.Categories(cate))
+                    {
+                        <option value="@c.Value" selected="@(c.Value == cate)">
+                            @c.Text
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <!-- GIÁ TỪ -->
+            <div class="col-md-2">
+                <input name="MinPrice" type="number" class="form-control"
+                       placeholder="Giá từ" value="@min" />
+            </div>
+
+            <!-- GIÁ ĐẾN -->
+            <div class="col-md-2">
+                <input name="MaxPrice" type="number" class="form-control"
+                       placeholder="Đến" value="@max" />
+            </div>
+
+            <!-- NÚT TÌM -->
+            <div class="col-md-1">
+                <button class="btn btn-primary w-100">🔍</button>
+            </div>
+
+        </div>
+    </form>
+
+    <!-- DANH SÁCH SẢN PHẨM -->
+    <div class="row">
+        @foreach (var p in Model.DataItems) // duyệt từng sản phẩm
+        {
+            <div class="col-md-3 mb-4">
+                <div class="card h-100 shadow-sm product-card">
+
+                    <!-- ẢNH -->
+                    <img src="~/images/products/@p.Photo" class="card-img-top" />
+
+                    <!-- NỘI DUNG -->
+                    <div class="card-body text-center">
+                        <h6 class="product-name">@p.ProductName</h6>
+
+                        <!-- GIÁ -->
+                        <p class="product-price">
+                            @p.Price.ToString("N0") đ
+                        </p>
+                    </div>
+
+                    <!-- NÚT -->
+                    <div class="card-footer bg-white border-0">
+
+                        <!-- XEM CHI TIẾT -->
+                        <a href="@Url.Action("Detail","Product", new { id = p.ProductID })"
+                           class="btn btn-sm btn-primary w-100 mb-2">
+                            Xem chi tiết
+                        </a>
+
+                        <!-- THÊM GIỎ -->
+                        <a href="@Url.Action("AddToCart","Cart", new { id = p.ProductID })"
+                           class="btn btn-sm btn-success w-100">
+                            🛒 Thêm vào giỏ
+                        </a>
+
+                    </div>
+
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- PHÂN TRANG -->
+    <ul class="pagination justify-content-center mt-4">
+
+        @foreach (var p in Model.GetDisplayPages())
+        {
+            if (p.IsEllipsis)
+            {
+                <li class="page-item disabled">
+                    <span class="page-link">...</span>
+                </li>
+            }
+            else
+            {
+                var active = p.IsCurrent ? "active" : "";
+
+                <li class="page-item @active">
+                    <a class="page-link"
+                       href="@BuildUrl(p.Page, search, min, max, cate)">
+                        @p.Page
+                    </a>
+                </li>
+            }
+        }
+
+    </ul>
+
+</div>
+
+@functions {
+
+    // Hàm tạo URL phân trang (giữ lại toàn bộ filter)
+    string BuildUrl(int page, string search, string min, string max, string cate)
+    {
+        return Url.Action("Index", "Product", new
+        {
+            Page = page,
+            SearchValue = search ?? "",
+            MinPrice = min ?? "",
+            MaxPrice = max ?? "",
+            CategoryID = cate ?? ""
+        });
+    }
+}

@@ -1,0 +1,180 @@
+﻿@model List<CartItem>
+
+@{
+    ViewData["Title"] = "Giỏ hàng của bạn";
+    var total = Model?.Sum(x => x.Price * x.Quantity) ?? 0;
+}
+
+<style>
+    :root {
+        --primary-color: #ff4757;
+        --bg-body: #f8f9fa;
+    }
+
+    body {
+        background-color: var(--bg-body);
+    }
+
+    .cart-card {
+        border: none;
+        border-radius: 15px;
+        transition: all 0.3s ease;
+    }
+
+    .cart-item-row {
+        padding: 20px;
+        border-bottom: 1px solid #eee;
+    }
+
+        .cart-item-row:last-child {
+            border-bottom: none;
+        }
+
+    .product-img {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 10px;
+        background: #f1f1f1;
+    }
+
+    .qty-input-group {
+        max-width: 160px;
+    }
+
+        .qty-input-group .form-control {
+            text-align: center;
+            font-weight: bold;
+        }
+
+    .summary-card {
+        position: sticky;
+        top: 20px;
+        border: none;
+        border-radius: 15px;
+        background: #fff;
+    }
+
+    .btn-checkout {
+        background-color: var(--primary-color);
+        border: none;
+        padding: 12px;
+        font-weight: 600;
+        border-radius: 10px;
+        transition: 0.3s;
+    }
+
+        .btn-checkout:hover {
+            background-color: #e84118;
+            transform: translateY(-2px);
+        }
+
+    .empty-cart-icon {
+        font-size: 80px;
+        color: #ddd;
+    }
+</style>
+
+<div class="container py-5">
+    <h2 class="fw-bold mb-4">🛒 Giỏ hàng <span class="text-muted fs-5">(@Model?.Count items)</span></h2>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="card cart-card text-center py-5">
+            <div class="card-body">
+                <div class="empty-cart-icon mb-3">🛍️</div>
+                <h4>Giỏ hàng của bạn đang trống</h4>
+                <p class="text-muted">Hãy chọn thêm sản phẩm rồi quay lại đây nhé!</p>
+                <a href="@Url.Action("Index", "Product")"
+                   class="btn btn-primary px-4 rounded-pill">
+                    Tiếp tục mua sắm
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card cart-card shadow-sm">
+                    <div class="card-body p-0">
+                        @foreach (var item in Model)
+                        {
+                            var subtotal = item.Price * item.Quantity;
+                            <div class="cart-item-row d-md-flex align-items-center">
+                                <img src="/images/@(item.ProductID).jpg"
+                                     onerror="this.src='https://placehold.co/80x80?text=Product'"
+                                     class="product-img me-3 mb-3 mb-md-0" />
+
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1 fw-bold">@item.ProductName</h6>
+                                    <p class="text-muted small mb-0">Đơn giá: <span class="text-dark">@item.Price.ToString("N0") đ</span></p>
+                                </div>
+
+                                <div class="me-md-4 my-3 my-md-0">
+                                    <form method="get" action="@Url.Action("Update","Cart")" class="input-group qty-input-group shadow-sm">
+                                        <input type="hidden" name="id" value="@item.ProductID" />
+                                        <input type="number" name="quantity" value="@item.Quantity" min="1"
+                                               class="form-control form-control-sm border-0" />
+                                        <button class="btn btn-light border-start" type="submit" title="Cập nhật">
+                                            <i class="bi bi-arrow-clockwise"></i> ✔
+                                        </button>
+                                    </form>
+                                </div>
+
+                                <div class="text-md-end me-md-4" style="min-width: 120px;">
+                                    <span class="fw-bold text-danger">@subtotal.ToString("N0") đ</span>
+                                </div>
+
+                                <div class="text-end">
+                                    <a href="@Url.Action("Remove", "Cart", new { id = item.ProductID })"
+                                       class="btn btn-sm btn-outline-light text-danger border-0"
+                                       onclick="return confirm('Xóa sản phẩm này?')">
+                                        <i class="bi bi-trash"></i> ❌
+                                    </a>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="mt-3">
+                    <a href="@Url.Action("Index", "Product")"
+                       class="text-decoration-none text-dark fw-bold">
+                        ← Tiếp tục mua sắm
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card summary-card shadow-sm p-3">
+                    <h5 class="fw-bold mb-4">Chi tiết thanh toán</h5>
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Tạm tính</span>
+                        <span>@total.ToString("N0") đ</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Phí vận chuyển</span>
+                        <span class="text-success">Miễn phí</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between mb-4">
+                        <span class="fw-bold">Tổng cộng</span>
+                        <h4 class="text-danger fw-bold">@total.ToString("N0") đ</h4>
+                    </div>
+
+                    <a class="btn btn-success w-100 fw-bold">
+                        TIẾN HÀNH ĐẶT HÀNG 🛒
+                    </a>
+                    
+                    <a href="@Url.Action("Clear", "Cart")"
+                       class="btn btn-sm btn-link text-muted"
+                       onclick="return confirm('Bạn muốn xóa toàn bộ giỏ hàng?')">
+                        Xóa tất cả sản phẩm
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

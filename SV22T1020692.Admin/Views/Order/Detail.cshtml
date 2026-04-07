@@ -1,0 +1,324 @@
+﻿@model OrderViewInfo
+@{
+    ViewBag.Title = "Chi tiết đơn hàng";
+}
+
+@section PageToolBar {
+    <div class="btn-group">
+        <button type="button"
+                class="btn btn-primary dropdown-toggle"
+                data-bs-toggle="dropdown">
+            <i class="bi bi-gear me-1"></i>
+            Xử lý đơn hàng
+        </button>
+        <ul class="dropdown-menu">
+
+            @* NEW *@
+            @if (Model.Status.ToString() == "New")
+            {
+                <li>
+                    <a class="dropdown-item open-modal"
+                       href="~/Order/Accept/@Model.OrderID">
+                        Duyệt đơn hàng
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item text-danger open-modal"
+                       href="~/Order/Reject/@Model.OrderID">
+                        Từ chối đơn hàng
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item text-danger open-modal"
+                       href="~/Order/Cancel/@Model.OrderID">
+                        Hủy đơn hàng
+                    </a>
+                </li>
+            }
+
+            @* ACCEPTED *@
+            @if (Model.Status.ToString() == "Accepted")
+            {
+                <li>
+                    <a class="dropdown-item open-modal"
+                       href="~/Order/Shipping/@Model.OrderID">
+                        Chuyển giao hàng
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item text-danger open-modal"
+                       href="~/Order/Cancel/@Model.OrderID">
+                        Hủy đơn hàng
+                    </a>
+                </li>
+            }
+
+            @* SHIPPING *@
+            @if (Model.Status.ToString() == "Shipping")
+            {
+                <li>
+                    <a class="dropdown-item open-modal"
+                       href="~/Order/Finish/@Model.OrderID">
+                        Hoàn tất đơn hàng
+                    </a>
+                </li>
+            }
+
+        </ul>
+    </div>
+
+    <a href="~/Order/Delete/@Model.OrderID"
+       class="btn btn-danger ms-1 open-modal">
+        <i class="bi bi-trash"></i>
+        Xóa
+    </a>
+
+    <a href="~/Order" class="btn btn-secondary ms-1">
+        <i class="bi bi-arrow-left"></i>
+        Quay lại
+    </a>
+}
+
+<!-- TRẠNG THÁI ĐƠN HÀNG -->
+<div class="alert d-flex align-items-center mb-3">
+
+    @if (Model.Status.ToString() == "New")
+    {
+        <div class="alert alert-info w-100">
+            <i class="bi bi-info-circle"></i>
+            <strong>Trạng thái đơn hàng:</strong> Đơn hàng mới
+        </div>
+    }
+    else if (Model.Status.ToString() == "Accepted")
+    {
+        <div class="alert alert-primary w-100">
+            <i class="bi bi-check-circle"></i>
+            <strong>Trạng thái đơn hàng:</strong> Đã duyệt lúc @Model.AcceptTime
+        </div>
+    }
+    else if (Model.Status.ToString() == "Shipping")
+    {
+        <div class="alert alert-warning w-100">
+            <i class="bi bi-truck"></i>
+            <strong>Trạng thái đơn hàng:</strong> Đang giao hàng lúc @Model.ShippedTime
+        </div>
+    }
+    else if (Model.Status.ToString() == "Completed")
+    {
+        <div class="alert alert-success w-100">
+            <i class="bi bi-check-circle-fill"></i>
+            <strong>Trạng thái đơn hàng:</strong> Đã hoàn tất lúc @Model.FinishedTime
+        </div>
+    }
+    else if (Model.Status.ToString() == "Cancelled")
+    {
+        <div class="alert alert-secondary w-100">
+            <i class="bi bi-x-circle"></i>
+            <strong>Trạng thái đơn hàng:</strong> Đã hủy lúc @Model.FinishedTime
+        </div>
+    }
+    else if (Model.Status.ToString() == "Rejected")
+    {
+        <div class="alert alert-danger w-100">
+            <i class="bi bi-x-circle-fill"></i>
+            <strong>Trạng thái đơn hàng:</strong> Đã từ chối lúc @Model.FinishedTime
+        </div>
+    }
+
+</div>
+
+<!-- THÔNG TIN ĐƠN HÀNG -->
+<div class="card card-primary card-outline mb-3">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            <i class="bi bi-receipt me-2"></i>
+            Thông tin đơn hàng
+        </h5>
+    </div>
+
+    <div class="card-body ps-4 pe-4">
+        <div class="row mb-2">
+            <div class="col-md-3 fw-bold">Mã đơn hàng</div>
+            <div class="col-md-3">@Model.OrderID</div>
+
+            <div class="col-md-3 fw-bold">Ngày lập</div>
+            <div class="col-md-3">@Model.OrderTime.ToString("dd/MM/yyyy HH:mm")</div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-3 fw-bold">Nhân viên phụ trách</div>
+            <div class="col-md-3">@Model.EmployeeName</div>
+
+            <div class="col-md-3 fw-bold">Ngày nhận đơn</div>
+            <div class="col-md-3">@Model.AcceptTime</div>
+        </div>
+    </div>
+</div>
+
+<!-- KHÁCH HÀNG -->
+<div class="card card-info card-outline mb-3">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            <i class="bi bi-person me-2"></i>
+            Thông tin khách hàng
+        </h5>
+    </div>
+
+    <div class="card-body ps-4 pe-4">
+        <div class="row mb-2">
+            <div class="col-md-3 fw-bold">Khách hàng</div>
+            <div class="col-md-3">@Model.CustomerName</div>
+
+            <div class="col-md-3 fw-bold">Tên giao dịch</div>
+            <div class="col-md-3">@Model.CustomerContactName</div>
+        </div>
+
+        <div class="row mb-2">
+            <div class="col-md-3 fw-bold">Email</div>
+            <div class="col-md-9">@Model.CustomerEmail</div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-3 fw-bold">Địa chỉ</div>
+            <div class="col-md-9">@Model.CustomerAddress</div>
+        </div>
+    </div>
+</div>
+
+<!-- GIAO HÀNG -->
+<div class="card card-success card-outline mb-3">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            <i class="bi bi-truck me-2"></i>
+            Thông tin giao hàng
+        </h5>
+    </div>
+
+    <div class="card-body ps-4 pe-4">
+        <div class="row mb-2">
+            <div class="col-md-3 fw-bold">Người giao hàng</div>
+            <div class="col-md-3">@Model.ShipperName</div>
+
+            <div class="col-md-3 fw-bold">Điện thoại</div>
+            <div class="col-md-3">@Model.ShipperPhone</div>
+        </div>
+
+        <div class="row mb-2">
+            <div class="col-md-3 fw-bold">Địa chỉ giao hàng</div>
+            <div class="col-md-9">@Model.DeliveryAddress</div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-3 fw-bold">Tỉnh / Thành</div>
+            <div class="col-md-9">@Model.DeliveryProvince</div>
+        </div>
+    </div>
+</div>
+
+<!-- DANH SÁCH MẶT HÀNG -->
+<div class="card card-secondary card-outline">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            <i class="bi bi-box-seam me-2"></i>
+            Danh sách mặt hàng
+        </h5>
+    </div>
+
+    <div class="card-body table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-secondary text-center">
+                <tr>
+                    <th>STT</th>
+                    <th>Tên hàng</th>
+                    <th>ĐVT</th>
+                    <th>Số lượng</th>
+                    <th>Giá</th>
+                    <th>Thành tiền</th>
+                    <th style="width:90px"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    int stt = 0;
+                    decimal sum = 0;
+                }
+
+                @foreach (var item in ViewBag.Details as List<OrderDetailViewInfo>)
+                {
+                    stt++;
+                    sum += item.TotalPrice;
+
+                    <tr>
+                        <td class="text-center">@stt</td>
+                        <td>@item.ProductName</td>
+                        <td class="text-center">@item.Unit</td>
+                        <td class="text-center">@item.Quantity</td>
+                        <td class="text-end">@item.SalePrice.ToString("N0")</td>
+                        <td class="text-end">@item.TotalPrice.ToString("N0")</td>
+                        <td></td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th colspan="5" class="text-end">Tổng cộng</th>
+                    <th class="text-end">@sum.ToString("N0")</th>
+                    <th></th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .card-body .row {
+            border-bottom: 1px dotted #646464;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script>
+        $(document).on("click", ".open-modal", function (e) {
+            e.preventDefault();
+
+            let url = $(this).attr("href");
+
+            $.get(url, function (html) {
+
+                $("#dialogModal .modal-content").html(html);
+
+                let modal = new bootstrap.Modal(document.getElementById("dialogModal"));
+                modal.show();
+            });
+        });
+
+
+        $(document).on("submit", "#dialogModal form", function (e) {
+            e.preventDefault();
+
+            let form = $(this);
+
+            $.ajax({
+                url: form.attr("action"),
+                type: form.attr("method"),
+                data: form.serialize()
+            })
+            .done(function (res) {
+
+                if (res.success) {
+                    let modalEl = document.getElementById("dialogModal");
+                    let modal = bootstrap.Modal.getInstance(modalEl);
+
+                    modal.hide();
+                    setTimeout(() => location.reload(), 200);
+                } else {
+                    $("#dialogModal .modal-content").html(res);
+                }
+            });
+        });
+    </script>
+}

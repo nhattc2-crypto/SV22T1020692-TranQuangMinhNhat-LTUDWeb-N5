@@ -1,0 +1,48 @@
+﻿@{
+    Layout = null;
+}
+
+<form method="post" action="/Order/Shipping/@ViewBag.OrderID">
+
+    <!-- HEADER -->
+    <div class="modal-header text-bg-info">
+        <h5 class="modal-title">
+            Chọn người giao hàng
+        </h5>
+
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="modal">
+        </button>
+    </div>
+
+    <!-- BODY -->
+    <div class="modal-body">
+        <div class="mb-3">
+            <label class="form-label">Người giao hàng</label>
+
+            <select class="form-select" name="shipperID" required>
+                <option value="">-- Chọn người giao hàng --</option>
+                <option value="1">Giao hàng Tiết kiệm</option>
+                <option value="2">Tín Thành</option>
+                <option value="3">Viettel Express</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="modal-footer">
+
+        <button type="submit" class="btn btn-info">
+            <i class="bi bi-bicycle"></i> Giao hàng
+        </button>
+
+        <button type="button"
+                class="btn btn-secondary"
+                data-bs-dismiss="modal">
+            Đóng
+        </button>
+
+    </div>
+
+</form>

@@ -1,0 +1,214 @@
+﻿@model SV22T1020692.Models.Partner.Customer
+@{
+    ViewBag.Title = "Đăng ký";
+}
+
+<div class="login-wrapper">
+    <div class="login-box">
+
+        <h3 class="title">Đăng ký</h3>
+        <p class="subtitle">Nhập thông tin để tạo tài khoản</p>
+
+        <form method="post">
+            @Html.AntiForgeryToken()
+
+            <!-- NAME -->
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label>Tên khách hàng</label>
+                    <input asp-for="CustomerName" class="form-control" placeholder="Nhập tên">
+                    <span asp-validation-for="CustomerName" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label>Tên giao dịch</label>
+                    <input asp-for="ContactName" class="form-control" placeholder="Nhập tên giao dịch">
+                    <span asp-validation-for="ContactName" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <!-- EMAIL + PHONE -->
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label>Email</label>
+                    <input asp-for="Email" type="email" class="form-control" placeholder="Nhập email của bạn">
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label>Số điện thoại</label>
+                    <input asp-for="Phone" class="form-control" placeholder="Nhập số điện thoại">
+                    <span asp-validation-for="Phone" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <!-- PASSWORD -->
+            <div class="mb-3">
+                <label>Mật khẩu</label>
+                <div class="password-box">
+                    <input asp-for="Password" type="password" id="password" class="form-control" placeholder="Nhập mật khẩu">
+                    <span class="toggle-pass" onclick="togglePassword()" id="eyeIcon">👁</span>
+                </div>
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+
+            <!-- CONFIRM PASSWORD -->
+            <div class="mb-3">
+                <label>Xác nhận mật khẩu</label>
+                <div class="password-box">
+                    <input type="password" id="confirmPassword" class="form-control" placeholder="Xác nhận mật khẩu">
+                    <span class="toggle-pass" onclick="toggleConfirmPassword()" id="eyeIcon2">👁</span>
+                </div>
+                <small id="confirmError" class="text-danger"></small>
+            </div>
+
+            <!-- ADDRESS -->
+            <div class="mb-3">
+                <label>Địa chỉ</label>
+                <input asp-for="Address" class="form-control" placeholder="Nhập địa chỉ">
+                <span asp-validation-for="Address" class="text-danger small"></span>
+            </div>
+
+            <!-- PROVINCE -->
+            <div class="mb-3">
+                <label>Tỉnh / Thành phố</label>
+                <select class="form-select" name="Province" asp-items="await SelectListHelper.ProvincesAysnc()">
+                    <option value="">-- Chọn tỉnh/thành --</option>
+                </select>
+                <span asp-validation-for="Province" class="text-danger small"></span>
+            </div>
+
+            <!-- BUTTON -->
+            <button class="btn btn-primary w-100">Đăng ký</button>
+
+        </form>
+
+        <div class="text-center mt-3">
+            <a href="/Account/Login" class="link">Đã có tài khoản? Đăng nhập</a>
+        </div>
+
+    </div>
+</div>
+
+<style>
+    .login-wrapper {
+        background: #eef2f7;
+        min-height: calc(100vh - 70px);
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        padding-top: 40px;
+    }
+
+    .login-box {
+        width: 500px;
+        background: #fff;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    }
+
+    .title {
+        text-align: center;
+        font-size: 22px;
+        margin-bottom: 5px;
+    }
+
+    .subtitle {
+        text-align: center;
+        font-size: 14px;
+        color: #777;
+        margin-bottom: 20px;
+    }
+
+    .form-control, .form-select {
+        height: 42px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        padding-right: 40px;
+    }
+
+        .form-control:focus {
+            border-color: #4facfe;
+            box-shadow: 0 0 0 2px rgba(79,172,254,0.2);
+        }
+
+    .btn-primary {
+        height: 42px;
+        border-radius: 6px;
+        font-weight: 500;
+    }
+
+    .link {
+        font-size: 13px;
+        color: #0d6efd;
+        text-decoration: none;
+    }
+
+        .link:hover {
+            text-decoration: underline;
+        }
+
+    .password-box {
+        position: relative;
+    }
+
+    .toggle-pass {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        font-size: 18px;
+        color: #888;
+    }
+
+        .toggle-pass:hover {
+            color: #000;
+        }
+</style>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        function togglePassword() {
+            let p = document.getElementById("password");
+            let eye = document.getElementById("eyeIcon");
+
+            if (p.type === "password") {
+                p.type = "text";
+                eye.innerHTML = "🙈";
+            } else {
+                p.type = "password";
+                eye.innerHTML = "👁";
+            }
+        }
+
+        function toggleConfirmPassword() {
+            let p = document.getElementById("confirmPassword");
+            let eye = document.getElementById("eyeIcon2");
+
+            if (p.type === "password") {
+                p.type = "text";
+                eye.innerHTML = "🙈";
+            } else {
+                p.type = "password";
+                eye.innerHTML = "👁";
+            }
+        }
+
+        document.querySelector("form").addEventListener("submit", function (e) {
+            let pass = document.getElementById("password").value;
+            let confirm = document.getElementById("confirmPassword").value;
+            let error = document.getElementById("confirmError");
+
+            if (pass !== confirm) {
+                e.preventDefault();
+                error.innerText = "Mật khẩu không khớp!";
+            } else {
+                error.innerText = "";
+            }
+        });
+    </script>
+}

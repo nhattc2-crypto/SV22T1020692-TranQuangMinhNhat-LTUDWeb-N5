@@ -1,0 +1,140 @@
+﻿@model Product
+@{
+}
+
+@section PageToolBar {
+    <button type="submit" form="formEdit" class="btn btn-primary">
+        <i class="bi bi-save"></i>
+        Lưu dữ liệu
+    </button>
+
+    <a href="~/Product" class="btn btn-secondary ms-1">
+        <i class="bi bi-arrow-left"></i>
+        Quay lại
+    </a>
+}
+
+<div class="row justify-content-center">
+    <div class="col-12">
+        <div class="card card-primary card-outline">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-box-seam me-2"></i>
+                    Thông tin mặt hàng
+                </h5>
+            </div>
+
+            <div class="card-body">
+                <form id="formEdit" method="post" action="~/Product/SaveData" enctype="multipart/form-data">
+
+                    <!-- Hidden ID -->
+                    <input type="hidden" asp-for="ProductID" />
+
+                    <!-- Tên -->
+                    <div class="row mb-3">
+                        <label class="col-sm-3 col-form-label">Tên mặt hàng</label>
+                        <div class="col-sm-9">
+                            <input type="text" class="form-control"
+                                   asp-for="ProductName"
+                                   placeholder="Nhập tên mặt hàng" autofocus />
+                            <span asp-validation-for="ProductName" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <!-- Category + Supplier -->
+                    <div class="row mb-3">
+                        <label class="col-sm-3 col-form-label">Loại hàng</label>
+                        <div class="col-sm-3">
+                            <select class="form-select" asp-for="CategoryID">
+                                <option value="">-- Chọn loại hàng --</option>
+                                @foreach (var c in ViewBag.Categories.DataItems)
+                                {
+                                    <option value="@c.CategoryID">@c.CategoryName</option>
+                                }
+                            </select>
+                            <span asp-validation-for="CategoryID" class="text-danger"></span>
+                        </div>
+
+                        <label class="col-sm-2 col-form-label text-end">Nhà cung cấp</label>
+                        <div class="col-sm-4">
+                            <select class="form-select" asp-for="SupplierID">
+                                <option value="">-- Chọn nhà cung cấp --</option>
+                                @foreach (var s in ViewBag.Suppliers.DataItems)
+                                {
+                                    <option value="@s.SupplierID">@s.SupplierName</option>
+                                }
+                            </select>
+                            <span asp-validation-for="SupplierID" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <!-- Unit + Price -->
+                    <div class="row mb-3">
+                        <label class="col-sm-3 col-form-label">Đơn vị tính</label>
+                        <div class="col-sm-3">
+                            <input type="text" class="form-control"
+                                   asp-for="Unit"
+                                   placeholder="cái, hộp, kg..." />
+                        </div>
+
+                        <label class="col-sm-2 col-form-label text-end">Giá</label>
+                        <div class="col-sm-4">
+                            <input type="number" class="form-control"
+                                   asp-for="Price"
+                                   min="0" />
+                        </div>
+                    </div>
+
+                    <!-- Status -->
+                    <div class="row mb-3">
+                        <label class="col-sm-3 col-form-label">Trạng thái</label>
+                        <div class="col-sm-9">
+                            <div class="form-check form-switch mt-2">
+                                <input class="form-check-input"
+                                       asp-for="IsSelling" />
+                                <label class="form-check-label">
+                                    Đang bán
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Image -->
+                    <div class="row mb-3">
+                        <label class="col-sm-3 col-form-label">Ảnh</label>
+                        <div class="col-sm-9">
+                            <input type="file" class="form-control"
+                                   name="uploadPhoto"
+                                   accept="image/*"
+                                   onchange="previewImage(this)" />
+
+                            <div class="mt-2">
+                                <img id="imgPreview"
+                                     src="~/images/products/@(string.IsNullOrEmpty(Model.Photo) ? "nophoto.png" : Model.Photo)"
+                                     class="img-thumbnail"
+                                     style="max-height: 160px;" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="row mb-3">
+                        <label class="col-sm-3 col-form-label">Mô tả</label>
+                        <div class="col-sm-9">
+                            <textarea class="form-control"
+                                      asp-for="ProductDescription"
+                                      rows="3"></textarea>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.ProductID > 0)
+{
+    await Html.RenderPartialAsync("ListPhotos", (List<ProductPhoto>)ViewBag.Photos);
+    @await Html.PartialAsync("ListAttributes", (IEnumerable<ProductAttribute>)ViewBag.Attributes)
+}

@@ -1,0 +1,176 @@
+﻿@{
+    ViewBag.Title = "Chi tiết sản phẩm";
+
+    // ===== LẤY ID TỪ URL =====
+    int id = Convert.ToInt32(ViewContext.RouteData.Values["id"]);
+
+    // ===== DỮ LIỆU ẢO THEO ID =====
+    var productCode = "MH00" + id;
+    var productName = "Mặt hàng " + id;
+    var categoryName = "Điện tử";
+    var supplierName = "Công ty ABC";
+    var unit = "Cái";
+    var price = 120000 * id;
+    var isActive = (id % 2 == 1);
+
+    var description = "Mô tả chi tiết cho mặt hàng " + id +
+                      ". Đây là dữ liệu ảo dùng để test giao diện.";
+
+    var attributes = new List<dynamic>
+    {
+        new { Name = "CPU", Value = "Intel Core i7" },
+        new { Name = "RAM", Value = "16GB" },
+        new { Name = "Ổ cứng", Value = "512GB SSD" },
+        new { Name = "Màn hình", Value = "15.6 inch Full HD" }
+    };
+
+    var subImages = new List<string>
+    {
+        "product-default.png",
+        "product-default.png",
+        "product-default.png",
+        "product-default.png"
+    };
+}
+
+<div class="container mt-4">
+
+    <!-- ===== NÚT ĐIỀU HƯỚNG ===== -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="text-primary">CHI TIẾT SẢN PHẨM</h3>
+        <div>
+            <a asp-action="Index" class="btn btn-secondary">
+                ← Quay lại danh sách
+            </a>
+
+            <!-- Truyền đúng ID -->
+            <a asp-action="Edit"
+               asp-route-id="@id"
+               class="btn btn-warning">
+                ✏ Chỉnh sửa sản phẩm
+            </a>
+
+            <a asp-action="ListAttributes"
+               asp-route-id="@id"
+               class="btn btn-info text-white">
+                📋 Quản lý thuộc tính
+            </a>
+
+            <!-- Quản lý hình ảnh -->
+            <a asp-action="ListPhotos"
+               asp-route-id="@id"
+               class="btn btn-primary text-white">
+                🖼 Quản lý hình ảnh
+            </a>
+        </div>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-body">
+
+            <div class="row">
+
+                <!-- ẢNH ĐẠI DIỆN -->
+                <div class="col-md-4 text-center">
+                    <img src="~/images/product-default.png"
+                         class="img-fluid rounded border shadow"
+                         style="max-height:320px;" />
+                    <p class="mt-2 text-muted">Ảnh đại diện sản phẩm</p>
+                </div>
+
+                <!-- THÔNG TIN CHÍNH -->
+                <div class="col-md-8">
+
+                    <h4 class="text-success mb-3">@productName</h4>
+
+                    <table class="table table-bordered">
+                        <tr>
+                            <th width="200">Mã sản phẩm</th>
+                            <td>@productCode</td>
+                        </tr>
+                        <tr>
+                            <th>Loại hàng</th>
+                            <td>@categoryName</td>
+                        </tr>
+                        <tr>
+                            <th>Nhà cung cấp</th>
+                            <td>@supplierName</td>
+                        </tr>
+                        <tr>
+                            <th>Đơn vị tính</th>
+                            <td>@unit</td>
+                        </tr>
+                        <tr>
+                            <th>Giá</th>
+                            <td class="text-danger fw-bold">
+                                @String.Format("{0:N0}", price) đ
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Trạng thái</th>
+                            <td>
+                                @if (isActive)
+                                {
+                                    <span class="badge bg-success">Đang bán</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Ngừng bán</span>
+                                }
+                            </td>
+                        </tr>
+                    </table>
+
+                </div>
+            </div>
+
+            <!-- MÔ TẢ -->
+            <div class="mt-4">
+                <h5 class="text-info">Mô tả chi tiết</h5>
+                <div class="border p-3 bg-light rounded">
+                    @description
+                </div>
+            </div>
+
+            <!-- THUỘC TÍNH -->
+            <div class="mt-4">
+                <h5 class="text-info">Danh sách thuộc tính</h5>
+
+                <table class="table table-striped table-bordered">
+                    <thead class="table-dark">
+                        <tr>
+                            <th style="width:40%">Tên thuộc tính</th>
+                            <th>Giá trị</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var attr in attributes)
+                        {
+                            <tr>
+                                <td>@attr.Name</td>
+                                <td>@attr.Value</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ẢNH PHỤ -->
+            <div class="mt-4">
+                <h5 class="text-info">Hình ảnh phụ</h5>
+
+                <div class="row">
+                    @foreach (var img in subImages)
+                    {
+                        <div class="col-md-3 col-6 mb-3">
+                            <img src="~/images/@img"
+                                 class="img-fluid rounded border shadow-sm"
+                                 style="height:160px; object-fit:cover;" />
+                        </div>
+                    }
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

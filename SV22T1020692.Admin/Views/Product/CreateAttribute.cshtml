@@ -1,0 +1,71 @@
+﻿@model ProductAttribute
+
+@{
+    ViewBag.Title = "Thêm thuộc tính mới";
+}
+
+@section PageToolBar {
+    <button type="submit" form="formEdit" class="btn btn-primary">
+        <i class="bi bi-save"></i>
+        Lưu thuộc tính
+    </button>
+
+    <a href="~/Product/Edit/@Model.ProductID#attributes" class="btn btn-secondary ms-1">
+        <i class="bi bi-arrow-left"></i>
+        Quay lại
+    </a>
+}
+
+<div class="row justify-content-center">
+    <div class="col-12">
+        <div class="card card-outline card-success">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    @(Model.AttributeID == 0 ? "Thêm thuộc tính" : "Cập nhật thuộc tính")
+                </h5>
+            </div>
+
+            <div class="card-body">
+                <form id="formEdit" method="post" action="~/Product/SaveAttribute">
+
+                    <!-- 🔥 QUAN TRỌNG -->
+                    <input type="hidden" name="ProductID" value="@Model.ProductID" />
+                    <input type="hidden" name="AttributeID" value="@Model.AttributeID" />
+
+                    <div class="row mb-3">
+                        <label class="col-sm-3 fw-semibold">Tên thuộc tính</label>
+                        <div class="col-sm-9">
+                            <input type="text"
+                                   name="AttributeName"
+                                   class="form-control"
+                                   value="@Model.AttributeName"
+                                   required />
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <label class="col-sm-3 fw-semibold">Giá trị</label>
+                        <div class="col-sm-9">
+                            <input type="text"
+                                   name="AttributeValue"
+                                   class="form-control"
+                                   value="@Model.AttributeValue"
+                                   required />
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <label class="col-sm-3 fw-semibold">Thứ tự</label>
+                        <div class="col-sm-3">
+                            <input type="number"
+                                   name="DisplayOrder"
+                                   class="form-control"
+                                   value="@(Model.DisplayOrder == 0 ? 1 : Model.DisplayOrder)" />
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

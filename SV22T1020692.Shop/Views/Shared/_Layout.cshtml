@@ -1,0 +1,172 @@
+﻿@using Newtonsoft.Json
+@using SV22T1020692.Shop.Models
+
+@{
+    var cartData = Context.Session.GetString("SHOPPING_CART");
+    var cartCount = 0;
+
+    if (!string.IsNullOrEmpty(cartData))
+    {
+        var cart = JsonConvert.DeserializeObject<List<CartItem>>(cartData);
+        cartCount = cart?.Sum(x => x.Quantity) ?? 0;
+    }
+
+    var userId = Context.Session.GetString("USER_ID");
+    var userName = Context.Session.GetString("USER_NAME");
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] SV22T1020692.Shop</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/product.css" />
+    <link rel="stylesheet" href="~/SV22T1020692.Shop.styles.css" asp-append-version="true" />
+
+    <style>
+        .cart-badge {
+            font-size: 10px;
+            padding: 5px 6px;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #0d6efd;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body style="margin:0; display:flex; flex-direction:column; min-height:100vh;">
+
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom shadow-sm">
+            <div class="container-fluid">
+
+                <!-- LOGO -->
+                <a class="navbar-brand fw-bold text-primary" asp-controller="Home" asp-action="Index">
+                    🛒 Shop
+                </a>
+
+                <!-- TOGGLE -->
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+
+                    <!-- LEFT MENU -->
+                    <ul class="navbar-nav">
+
+                        <li class="nav-item">
+                            <a class="nav-link text-dark fw-semibold" asp-controller="Home" asp-action="Index">
+                                Trang chủ
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link text-dark fw-semibold" href="/Product">
+                                🛍 Sản phẩm
+                            </a>
+                        </li>
+
+                    </ul>
+
+                    <!-- RIGHT MENU -->
+                    <ul class="navbar-nav ms-auto align-items-center">
+
+                        <!-- GIỎ HÀNG -->
+                        <li class="nav-item me-3">
+                            <a class="nav-link position-relative" href="/Cart">
+                                🛒
+
+                                @if (cartCount > 0)
+                                {
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger cart-badge">
+                                        @cartCount
+                                    </span>
+                                }
+                            </a>
+                        </li>
+
+                        @if (string.IsNullOrEmpty(userId))
+                        {
+                            <li class="nav-item d-flex gap-2">
+                                <a class="btn btn-outline-primary" href="/Account/Login">Đăng nhập</a>
+                                <a class="btn btn-primary" href="/Account/Register">Đăng ký</a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle d-flex align-items-center gap-2 fw-semibold"
+                                   href="#" data-bs-toggle="dropdown">
+
+                                    <div class="user-avatar">
+                                        @userName.Substring(0, 1).ToUpper()
+                                    </div>
+
+                                    <span>@userName</span>
+                                </a>
+
+                                <ul class="dropdown-menu dropdown-menu-end shadow">
+
+                                    <li>
+                                        <a class="dropdown-item" href="/Account/Profile">
+                                            👤 Thông tin cá nhân
+                                        </a>
+                                    </li>
+
+                                    <li>
+                                        <a class="dropdown-item" href="/Account/Profile?ChangePass=True">
+                                            🔐 Đổi mật khẩu
+                                        </a>
+                                    </li>
+
+                                    <li><hr class="dropdown-divider" /></li>
+
+                                    <li>
+                                        <a class="dropdown-item text-danger" href="/Account/Logout">
+                                            🚪 Đăng xuất
+                                        </a>
+                                    </li>
+
+                                </ul>
+                            </li>
+                        }
+
+                    </ul>
+
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main role="main" class="flex-grow-1 d-flex flex-column pb-5">
+        @RenderBody()
+    </main>
+
+    <footer class="border-top footer text-muted">
+        <div class="container-fluid p-0">
+            &copy; 2026 - SV22T1020692.Shop
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

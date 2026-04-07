@@ -1,0 +1,90 @@
+﻿@model SV22T1020692.Models.Catalog.Product
+
+@{
+    var p = Model;
+}
+
+<div class="container py-5">
+
+    <div class="card shadow p-4 product-box">
+
+        <div class="row">
+
+            <!-- ẢNH -->
+            <div class="col-md-5 text-center">
+                <img src="~/images/products/@(p.Photo ?? "no-image.png")"
+                     class="img-fluid rounded product-img" />
+            </div>
+
+            <!-- THÔNG TIN -->
+            <div class="col-md-7">
+
+                <!-- TÊN -->
+                <h3 class="fw-bold">@p.ProductName</h3>
+
+                <!-- GIÁ -->
+                <h4 class="price mb-3">
+                    @(p.Price.ToString("N0")) đ
+                </h4>
+
+                <!-- MÔ TẢ -->
+                <p class="text-muted">
+                    @(string.IsNullOrEmpty(p.ProductDescription) ? "Chưa có mô tả" : p.ProductDescription)
+                </p>
+
+                <hr />
+
+                <!-- FORM THÊM GIỎ -->
+                <form method="get"
+                      action="@Url.Action("AddToCart","Cart")"
+                      class="d-flex align-items-center gap-3">
+
+                    <!-- ID sản phẩm -->
+                    <input type="hidden" name="id" value="@p.ProductID" />
+
+                    <!-- SỐ LƯỢNG -->
+                    <input type="number"
+                           name="quantity"
+                           value="1"
+                           min="1"
+                           class="form-control qty" />
+
+                    <!-- BUTTON -->
+                    <button class="btn btn-success">
+                        🛒 Thêm vào giỏ
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<style>
+    .product-img {
+        max-height: 320px;
+        object-fit: cover;
+        transition: 0.3s;
+    }
+
+        .product-img:hover {
+            transform: scale(1.05);
+        }
+
+    .product-box {
+        border-radius: 16px;
+    }
+
+    .price {
+        color: #e53935;
+        font-weight: bold;
+    }
+
+    .qty {
+        width: 90px;
+    }
+</style>
