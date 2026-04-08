@@ -16,7 +16,6 @@ namespace SV22T1020692.Shop.Controllers
         {
             _service = new CustomerService();
         }
-
         // ================= REGISTER =================
         public IActionResult Register() => View();
 
