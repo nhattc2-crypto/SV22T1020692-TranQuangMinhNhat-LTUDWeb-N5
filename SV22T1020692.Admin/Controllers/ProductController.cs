@@ -97,7 +97,7 @@ namespace SV22T1020692.Admin.Controllers
 
         // ================== SAVE ==================
         [HttpPost]
-        public async Task<IActionResult> SaveData(Product data)
+        public async Task<IActionResult> SaveData(Product data, IFormFile uploadPhoto)
         {
             try
             {
@@ -125,6 +125,20 @@ namespace SV22T1020692.Admin.Controllers
                         new PaginationSearchInput { Page = 1, PageSize = 1000 });
 
                     return View("Edit", data);
+                }
+
+
+                if (uploadPhoto != null && uploadPhoto.Length > 0)
+                {
+                    string fileName = $"{Guid.NewGuid()}_{uploadPhoto.FileName}";
+                    string path = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/images/products", fileName);
+
+                    using (var stream = new FileStream(path, FileMode.Create))
+                    {
+                        await uploadPhoto.CopyToAsync(stream);
+                    }
+
+                    data.Photo = fileName; 
                 }
 
                 // ===== SAVE =====
@@ -318,18 +332,25 @@ namespace SV22T1020692.Admin.Controllers
             if (oldPhoto == null)
                 return RedirectToAction(nameof(Edit), new { id });
 
-            var fileName = oldPhoto.Photo;
+            string fileName = oldPhoto.Photo;
 
+            // nếu có upload ảnh mới thì lưu
             if (Photo != null && Photo.Length > 0)
             {
                 fileName = $"{Guid.NewGuid()}_{Photo.FileName}";
                 var path = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/images/products", fileName);
 
-                using var stream = new FileStream(path, FileMode.Create);
-                await Photo.CopyToAsync(stream);
+                using (var stream = new FileStream(path, FileMode.Create))
+                {
+                    await Photo.CopyToAsync(stream);
+                }
             }
 
-            oldPhoto.Photo = fileName;
+            // đảm bảo luôn có giá trị
+            if (!string.IsNullOrEmpty(fileName))
+            {
+                oldPhoto.Photo = fileName;
+            }
             oldPhoto.Description = string.IsNullOrWhiteSpace(Description) ? string.Empty : Description;
             oldPhoto.DisplayOrder = DisplayOrder;
             oldPhoto.IsHidden = IsHidden;

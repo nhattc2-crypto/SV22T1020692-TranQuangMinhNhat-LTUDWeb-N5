@@ -41,7 +41,7 @@
                         <label class="col-sm-3 fw-semibold">Xem trước</label>
                         <div class="col-sm-9">
                             <img id="imgPreview"
-                                 src="~/images/products/nophoto.png"
+                                 src="@Url.Content("~/images/products/" + (string.IsNullOrEmpty(Model.Photo) ? "nophoto.png" : Model.Photo))"
                                  class="img-thumbnail"
                                  style="max-height:200px;" />
                         </div>
