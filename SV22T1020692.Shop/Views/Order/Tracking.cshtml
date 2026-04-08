@@ -48,6 +48,18 @@
                                         🎉 Hoàn thành
                                     </span>
                                 }
+                                else if (item.Status == SV22T1020692.Models.Sales.OrderStatusEnum.Rejected)
+                                {
+                                    <span class="badge rounded-pill bg-danger px-3 py-2">
+                                        ❌ Bị từ chối
+                                    </span>
+                                }
+                                else if (item.Status == SV22T1020692.Models.Sales.OrderStatusEnum.Cancelled)
+                                {
+                                    <span class="badge rounded-pill bg-dark px-3 py-2">
+                                        🗑️ Đã hủy
+                                    </span>
+                                }
                             </td>
                         </tr>
                     }
