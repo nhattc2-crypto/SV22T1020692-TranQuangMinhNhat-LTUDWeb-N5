@@ -17,7 +17,7 @@ namespace SV22T1020692.Shop.Controllers
             _service = new CustomerService();
         }
 
-        // REGISTER (Đăng ký)
+        // ================= REGISTER =================
         public IActionResult Register() => View();
 
         [HttpPost]
@@ -26,6 +26,7 @@ namespace SV22T1020692.Shop.Controllers
             if (!ModelState.IsValid)
                 return View(model);
 
+            // ❌ KHÔNG HASH
             int result = _service.Register(model);
 
             if (result <= 0)
@@ -37,12 +38,13 @@ namespace SV22T1020692.Shop.Controllers
             return RedirectToAction(nameof(Login));
         }
 
-        // LOGIN (Đăng nhập) 
+        // ================= LOGIN =================
         public IActionResult Login() => View();
 
         [HttpPost]
         public async Task<IActionResult> Login(LoginInput input)
         {
+            // ❌ KHÔNG HASH
             var user = _service.Authorize(input.Email, input.Password);
 
             if (user == null)
@@ -61,13 +63,12 @@ namespace SV22T1020692.Shop.Controllers
             var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
             var principal = new ClaimsPrincipal(identity);
 
-            // Login bằng cookie
             await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
 
             return RedirectToAction("Index", "Home");
         }
 
-        // PROFILE (Thông tin cá nhân)
+        // ================= PROFILE =================
         public IActionResult Profile(bool edit = false, bool changePass = false)
         {
             if (!User.Identity.IsAuthenticated)
@@ -83,10 +84,10 @@ namespace SV22T1020692.Shop.Controllers
             return View(customer);
         }
 
-        // UPDATE PROFILE 
+        // ================= UPDATE PROFILE =================
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult UpdateProfile(Customer model)
+        public async Task<IActionResult> UpdateProfile(Customer model)
         {
             if (!User.Identity.IsAuthenticated)
                 return RedirectToAction("Login");
@@ -97,28 +98,25 @@ namespace SV22T1020692.Shop.Controllers
 
             _service.Update(model);
 
+            // UPDATE CLAIMS
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.NameIdentifier, model.CustomerID.ToString()),
+                new Claim(ClaimTypes.Name, model.CustomerName),
+                new Claim(ClaimTypes.Email, model.Email ?? "")
+            };
+
+            var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+            var principal = new ClaimsPrincipal(identity);
+
+            await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
+
             TempData["Success"] = "✅ Cập nhật thành công";
 
             return RedirectToAction("Profile");
         }
 
-        // CHANGE PASSWORD (Đổi mật khẩu)
-        [HttpPost]
-        public IActionResult ChangePassword(ChangePasswordInput input)
-        {
-            if (!User.Identity.IsAuthenticated)
-                return RedirectToAction("Login");
-
-            int userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier).Value);
-
-            _service.ChangePassword(userId, input.NewPassword);
-
-            TempData["Success"] = "🔐 Đổi mật khẩu thành công";
-
-            return RedirectToAction("Profile");
-        }
-
-        // LOGOUT (Thoát) 
+        // ================= LOGOUT =================
         public async Task<IActionResult> Logout()
         {
             await HttpContext.SignOutAsync();

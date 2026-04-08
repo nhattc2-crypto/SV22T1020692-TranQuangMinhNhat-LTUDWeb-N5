@@ -31,10 +31,6 @@
                                    class="btn btn-outline-light btn-sm rounded-pill @(isEdit ? "active" : "")">
                                     <i class="bi bi-pencil-square mr-2"></i> Chỉnh sửa thông tin
                                 </a>
-                                <a href="@Url.Action("Profile", new { changePass = true })"
-                                   class="btn btn-outline-light btn-sm rounded-pill @(isChangePass ? "active" : "")">
-                                    <i class="bi bi-shield-lock mr-2"></i> Bảo mật & Mật khẩu
-                                </a>
                             </div>
                         </div>
 
@@ -91,34 +87,14 @@
                             }
                             else if (isChangePass)
                             {
-                                <div class="section-title mb-4">
-                                    <h4 class="fw-bold text-dark">Đổi mật khẩu</h4>
-                                    <p class="text-muted small">Đảm bảo mật khẩu của bạn có ít nhất 6 ký tự để bảo mật.</p>
-                                </div>
 
-                                <form method="post" action="/Account/ChangePassword">
-                                    @Html.AntiForgeryToken()
-
-                                    <div class="mb-4">
-                                        <label class="form-label fw-semibold">Mật khẩu hiện tại</label>
-                                        <input name="OldPassword" type="password" class="form-control custom-input" required />
+                                @if (TempData["Error"] != null)
+                                {
+                                    <div class="alert alert-danger border-0 shadow-sm alert-dismissible fade show mb-4">
+                                        <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["Error"]
+                                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                                     </div>
-
-                                    <div class="mb-4">
-                                        <label class="form-label fw-semibold">Mật khẩu mới</label>
-                                        <input name="NewPassword" type="password" class="form-control custom-input" required />
-                                    </div>
-
-                                    <div class="mb-4">
-                                        <label class="form-label fw-semibold">Xác nhận mật khẩu mới</label>
-                                        <input name="ConfirmPassword" type="password" class="form-control custom-input" required />
-                                    </div>
-
-                                    <div class="d-flex gap-3 mt-5">
-                                        <button type="submit" class="btn btn-danger px-5 rounded-pill shadow-sm">Cập nhật mật khẩu</button>
-                                        <a href="@Url.Action("Profile", new { changePass = false })" class="btn btn-light px-4 rounded-pill">Hủy bỏ</a>
-                                    </div>
-                                </form>
+                                }   
                             }
                             else
                             {
@@ -155,11 +131,6 @@
                                         <div class="col-sm-6">
                                             <a href="@Url.Action("Profile", new { edit = true })" class="btn btn-primary w-100 rounded-pill py-2 shadow-sm">
                                                 Chỉnh sửa hồ sơ
-                                            </a>
-                                        </div>
-                                        <div class="col-sm-6">
-                                            <a href="@Url.Action("Profile", new { changePass = true })" class="btn btn-outline-secondary w-100 rounded-pill py-2">
-                                                Đổi mật khẩu
                                             </a>
                                         </div>
                                     </div>
